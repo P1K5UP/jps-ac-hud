@@ -1,5 +1,6 @@
--- JP's Speedometer | Halo HUD concept
--- Lightweight telemetry renderer. Smooth values are frame-rate independent.
+-- JP's AC HUD | Halo HUD instrument
+-- Floating telemetry renderer; no enclosing rectangular chassis.
+-- Smooth values are frame-rate independent.
 
 local state = {
   showPedals = true, showRPM = true, showGear = true,
@@ -30,9 +31,8 @@ local function textAt(x, y, value, tint)
   if tint then ui.popStyleColor() end
 end
 
-local function rect(x1, y1, x2, y2, fill, rounding, outline)
-  ui.drawRectFilled(vec2(x1, y1), vec2(x2, y2), fill, rounding or 4)
-  if outline then ui.drawRect(vec2(x1, y1), vec2(x2, y2), outline, rounding or 4, ui.CornerFlags.All, 1) end
+local function rect(x1, y1, x2, y2, fill, rounding)
+  ui.drawRectFilled(vec2(x1, y1), vec2(x2, y2), fill, rounding or 3)
 end
 
 local function line(x1, y1, x2, y2, tint, thickness)
@@ -52,21 +52,21 @@ local function getPlayerCar()
 end
 
 local function drawHalo(cx, cy, rx, ry, ratio, pulse, cyan, amber, red, dim)
-  -- A segmented upper arc: the halo itself is the tachometer, not a box around it.
+  -- Open segmented arc: the RPM halo remains visually separate from all readouts.
   local count, startAngle, endAngle = 48, math.pi, math.pi * 2
   for i = 1, count do
     local a1 = startAngle + (i - 1) / count * (endAngle - startAngle)
     local a2 = startAngle + (i - 0.18) / count * (endAngle - startAngle)
     local active = ratio >= i / count - 0.01
     local tint = i > 42 and red or (i > 34 and amber or cyan)
-    local alpha = active and 0.98 or 0.20
+    local alpha = active and 0.98 or 0.19
     if active and i > 42 then alpha = 0.62 + 0.38 * (0.5 + 0.5 * math.sin(pulse)) end
     line(cx + math.cos(a1) * rx, cy + math.sin(a1) * ry,
       cx + math.cos(a2) * rx, cy + math.sin(a2) * ry,
       active and color(tint.r, tint.g, tint.b, alpha) or dim, i > 42 and 4 or 3)
   end
 
-  -- Fine outer halo and short radial index marks.
+  -- Sparse radial ticks reinforce the arc without closing it into a dial or box.
   for i = 0, 24 do
     local a = startAngle + i / 24 * (endAngle - startAngle)
     local x1, y1 = cx + math.cos(a) * (rx + 7), cy + math.sin(a) * (ry + 7)
@@ -91,14 +91,9 @@ function script.windowMain(dt)
 
   state.pulse = state.pulse + dt * 5
 
-  -- Floating glass capsule: a single chassis behind the halo instrument.
-  rect(left + 3, top + 5, left + w - 3, top + h - 5,
-    color(0.012, 0.023, 0.032, 0.94), 18, color(0.20, 0.43, 0.48, 0.90))
-  rect(left + 24, top + 12, left + w - 24, top + 14,
-    color(0.15, 0.75, 0.79, 0.60), 1)
-
-  textAt(left + 25, top + 22, "JP'S SPEEDOMETER", white)
-  textAt(left + w - 145, top + 22, "HALO  /  LIVE", muted)
+  -- Branding floats above the instrument; there is deliberately no panel fill.
+  textAt(left + 28, top + 14, "JP'S AC HUD", white)
+  textAt(left + w - 112, top + 14, "HALO  /  LIVE", muted)
 
   if not car then
     textAt(left + 28, top + 132, "WAITING FOR PLAYER CAR", white)
@@ -130,36 +125,35 @@ function script.windowMain(dt)
       state.pulse, cyan, amber, red, dim)
   end
 
-  -- Central readout sits inside the open space of the halo.
+  -- Main readout sits in the open centre of the halo.
   textAt(cx - 42, top + 91, "SPEED", muted)
   textAt(cx - 48, top + 116, string.format("%03d", math.floor(state.smoothSpeed + 0.5)), white)
   textAt(cx - 22, top + 145, "KM/H", cyan)
 
   if state.showGear then
     local gearTint = state.gearFlash > 0 and cyan or white
-    rect(cx - 35, top + 180, cx + 35, top + 224,
-      color(0.035, 0.085, 0.095, 0.92), 8, color(0.16, 0.48, 0.52, 0.85))
     if state.gearFlash > 0 then
-      rect(cx - 33, top + 182, cx + 33, top + 222,
-        color(0.10, 0.72, 0.78, state.gearFlash * 0.22), 6)
+      local glow = 0.12 + 0.12 * state.gearFlash
+      line(cx - 15, top + 224, cx + 15, top + 224, color(0.10, 0.72, 0.78, glow), 3)
     end
     textAt(cx - 7, top + 190, gear, gearTint)
+    textAt(cx - 17, top + 215, "GEAR", muted)
   end
 
-  -- Pedals become two low-profile wings at the base of the halo.
+  -- Pedal indicators float as two independent light strokes below the dial.
   if state.showPedals then
     local baseY = top + h - 30
     local wingW = math.min(190, w * 0.27)
     local leftX, rightX = left + 30, left + w - 30 - wingW
     textAt(leftX, baseY - 17, "THROTTLE  " .. string.format("%02d%%", gas * 100), muted)
     textAt(rightX, baseY - 17, "BRAKE  " .. string.format("%02d%%", brake * 100), muted)
-    rect(leftX, baseY, leftX + wingW, baseY + 5, dim, 2)
-    rect(rightX, baseY, rightX + wingW, baseY + 5, dim, 2)
+    line(leftX, baseY + 2, leftX + wingW, baseY + 2, dim, 3)
+    line(rightX, baseY + 2, rightX + wingW, baseY + 2, dim, 3)
     if state.smoothGas > 0.002 then
-      rect(leftX, baseY, leftX + wingW * state.smoothGas, baseY + 5, cyan, 2)
+      line(leftX, baseY + 2, leftX + wingW * state.smoothGas, baseY + 2, cyan, 3)
     end
     if state.smoothBrake > 0.002 then
-      rect(rightX, baseY, rightX + wingW * state.smoothBrake, baseY + 5, red, 2)
+      line(rightX, baseY + 2, rightX + wingW * state.smoothBrake, baseY + 2, red, 3)
     end
   end
 
@@ -169,11 +163,11 @@ function script.windowMain(dt)
 end
 
 function script.windowSettings(dt)
-  ui.text("JP'S SPEEDOMETER  /  HALO HUD")
+  ui.text("JP'S AC HUD  /  HALO HUD")
   ui.separator()
   if ui.checkbox("Show RPM halo", state.showRPM) then state.showRPM = not state.showRPM end
   if ui.checkbox("Show gear readout", state.showGear) then state.showGear = not state.showGear end
   if ui.checkbox("Show throttle and brake", state.showPedals) then state.showPedals = not state.showPedals end
   ui.separator()
-  ui.text("Halo instrument with smoothed telemetry and animated shift lights.")
+  ui.text("Floating Halo instrument with smoothed telemetry and animated shift lights.")
 end
