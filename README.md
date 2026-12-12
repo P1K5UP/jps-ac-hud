@@ -1,45 +1,41 @@
 # JPS AC HUD
 
-**A little Formula One DNA for Assetto Corsa.**
+A custom F1-inspired HUD for Assetto Corsa.
 
-JPS AC HUD is a free, car-adaptive cockpit telemetry HUD for Assetto Corsa (PC) and Custom Shaders Patch. Inspired by the clean, wraparound halo display of the 2020 McLaren.
+The idea is simple: bring the look and useful information of a modern Formula 1 halo display into AC. The first design takes cues from the 2020 McLaren dash, with speed, gear, RPM and pedal inputs in a compact layout.
 
-## What we're building
+We're building this as a free community mod for Assetto Corsa and CSP. No paid version, no locked features.
 
-- A crisp halo-style dashboard: speed, gear, RPM and pedal inputs.
-- Floating and cockpit-oriented layouts, with per-car positioning profiles.
-- Car-aware sizing and placement, so one layout does not have to fit every cockpit.
-- A lightweight CSP Lua app, with no paid features or unlocks.
+## The plan
 
-## First test cars
+First up are two cars to test different cockpit layouts:
 
-| Car | What it helps us test |
-| --- | --- |
-| Formula RSS Supreme | Open-wheel cockpit, halo-style placement and compact F1 layout |
-| Mazda 787B | Closed-cockpit Group C prototype, alternate sightlines and dashboard clearance |
+- **Formula RSS Supreme** — open-wheel cockpit and halo-style placement.
+- **Mazda 787B** — closed cockpit, with a very different dashboard and sightline.
 
-These are our first calibration targets, not a promise that every car is already supported. Exact car-folder IDs and cockpit placement will be confirmed during in-game testing.
+The HUD will have a movable on-screen version as a fallback, plus cockpit-oriented placement where the car allows it. More cars and profiles can be added as we go.
 
-## Install (development)
+## Status
 
-1. Make sure Assetto Corsa for PC and CSP Lua apps are enabled.
+Early prototype. The repository currently contains the CSP app skeleton and a basic live telemetry readout. The finished graphics, positioning controls and per-car calibration are still in progress.
+
+## Install
+
+For now, this is a development build:
+
+1. Make sure Assetto Corsa (PC) and CSP Lua apps are enabled.
 2. Copy `apps/lua/jps_ac_hud/` into your Assetto Corsa `apps/lua/` folder.
-3. In Content Manager, enable **JPS AC HUD** under Lua apps.
-4. Launch a session and open the HUD from the CSP app sidebar.
+3. Enable **JPS AC HUD** in Content Manager's Lua apps.
+4. Start a session and open it from the CSP app sidebar.
 
-## Compatibility
+## Help out
 
-- Assetto Corsa (original, PC)
-- Custom Shaders Patch with Lua apps enabled
+Suggestions, bug reports and cockpit screenshots are welcome. If something looks off, tell us which car you're using, your resolution and CSP version.
 
-## Contributing
+## Licence
 
-Bug reports, car-specific screenshots, layout suggestions and pull requests are welcome. When reporting a placement issue, include the car, car-folder ID, CSP version, resolution and a cockpit screenshot.
+The code is under [PolyForm Noncommercial 1.0.0](LICENSE). You can use, change and share it for non-commercial purposes. Commercial use isn't allowed.
 
-## License & project promise
+This is a non-commercial, source-available project; it isn't OSI-approved open source because the licence restricts commercial use.
 
-The software in this repository is licensed under **PolyForm Noncommercial 1.0.0**. You may use, modify and share it for non-commercial purposes; commercial use is not permitted by this licence. See [LICENSE](LICENSE).
-
-This is source-available and community-driven, but **not OSI-approved open-source**, because the non-commercial restriction is incompatible with the Open Source Definition. No paid editions, feature gates or commercial distribution are part of this project.
-
-JPS AC HUD is an independent community project and is not affiliated with, endorsed by, or sponsored by Formula 1, McLaren, Assetto Corsa, Race Sim Studio or CSP. Names are used only to identify compatible software or describe visual inspiration.
+JPS AC HUD is an independent fan project, not affiliated with Formula 1, McLaren, Assetto Corsa, Race Sim Studio or CSP.
