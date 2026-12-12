@@ -1,8 +1,8 @@
-# JP's AC HUD
+# JPS AC HUD
 
 **A little Formula One DNA for Assetto Corsa.**
 
-JPS AC HUD is a free, car-adaptive cockpit telemetry HUD for Assetto Corsa (PC) and Custom Shaders Patch. Inspired by the clean, wraparound halo display of the 2020 McLaren (F1).
+JPS AC HUD is a free, car-adaptive cockpit telemetry HUD for Assetto Corsa (PC) and Custom Shaders Patch. Inspired by the clean, wraparound halo display of the 2020 McLaren.
 
 ## What we're building
 
@@ -11,7 +11,14 @@ JPS AC HUD is a free, car-adaptive cockpit telemetry HUD for Assetto Corsa (PC) 
 - Car-aware sizing and placement, so one layout does not have to fit every cockpit.
 - A lightweight CSP Lua app, with no paid features or unlocks.
 
-This is an early development build. The first milestone is a reliable telemetry display; per-car placement and visual polish will follow as we test against real cars.
+## First test cars
+
+| Car | What it helps us test |
+| --- | --- |
+| Formula RSS Supreme | Open-wheel cockpit, halo-style placement and compact F1 layout |
+| Mazda 787B | Closed-cockpit Group C prototype, alternate sightlines and dashboard clearance |
+
+These are our first calibration targets, not a promise that every car is already supported. Exact car-folder IDs and cockpit placement will be confirmed during in-game testing.
 
 ## Install (development)
 
@@ -27,7 +34,7 @@ This is an early development build. The first milestone is a reliable telemetry 
 
 ## Contributing
 
-Bug reports, car-specific screenshots, layout suggestions and pull requests are welcome. When reporting a placement issue, include the car, CSP version, resolution and a cockpit screenshot.
+Bug reports, car-specific screenshots, layout suggestions and pull requests are welcome. When reporting a placement issue, include the car, car-folder ID, CSP version, resolution and a cockpit screenshot.
 
 ## License & project promise
 
@@ -35,4 +42,4 @@ The software in this repository is licensed under **PolyForm Noncommercial 1.0.0
 
 This is source-available and community-driven, but **not OSI-approved open-source**, because the non-commercial restriction is incompatible with the Open Source Definition. No paid editions, feature gates or commercial distribution are part of this project.
 
-JPS AC HUD is an independent community project and is not affiliated with, endorsed by, or sponsored by Formula 1, McLaren, Assetto Corsa or CSP. Formula 1 and team names are used only to describe the visual inspiration and supported environment.
+JPS AC HUD is an independent community project and is not affiliated with, endorsed by, or sponsored by Formula 1, McLaren, Assetto Corsa, Race Sim Studio or CSP. Names are used only to identify compatible software or describe visual inspiration.
