@@ -1,17 +1,10 @@
--- JP's Speedometer | Assetto Corsa + CSP Lua
--- Lightweight animated telemetry display. All animation is time-based and frame-rate independent.
+-- JP's Speedometer | Halo HUD concept
+-- Lightweight telemetry renderer. Smooth values are frame-rate independent.
 
 local state = {
-  showPedals = true,
-  showRPM = true,
-  showGear = true,
-  smoothSpeed = 0,
-  smoothRPM = 0,
-  smoothGas = 0,
-  smoothBrake = 0,
-  gearFlash = 0,
-  lastGear = nil,
-  pulse = 0
+  showPedals = true, showRPM = true, showGear = true,
+  smoothSpeed = 0, smoothRPM = 0, smoothGas = 0, smoothBrake = 0,
+  gearFlash = 0, lastGear = nil, pulse = 0
 }
 
 local function clamp(v, lo, hi)
@@ -27,8 +20,7 @@ local function mix(a, b, t)
 end
 
 local function smooth(current, target, dt, response)
-  local t = 1 - math.exp(-math.max(dt or 0, 0) * response)
-  return mix(current, target, t)
+  return mix(current, target, 1 - math.exp(-math.max(dt or 0, 0) * response))
 end
 
 local function textAt(x, y, value, tint)
@@ -40,29 +32,47 @@ end
 
 local function rect(x1, y1, x2, y2, fill, rounding, outline)
   ui.drawRectFilled(vec2(x1, y1), vec2(x2, y2), fill, rounding or 4)
-  if outline then
-    ui.drawRect(vec2(x1, y1), vec2(x2, y2), outline, rounding or 4, ui.CornerFlags.All, 1)
-  end
+  if outline then ui.drawRect(vec2(x1, y1), vec2(x2, y2), outline, rounding or 4, ui.CornerFlags.All, 1) end
 end
 
-local function bar(x, y, w, h, value, tint, bg)
-  local v = clamp(value, 0, 1)
-  rect(x, y, x + w, y + h, bg or color(0.10, 0.14, 0.17, 1), 3)
-  if v > 0.002 then
-    rect(x, y, x + math.max(2, w * v), y + h, tint, 3)
-  end
+local function line(x1, y1, x2, y2, tint, thickness)
+  ui.drawLine(vec2(x1, y1), vec2(x2, y2), tint, thickness or 1)
 end
 
 local function gearLabel(gear)
-  if gear == nil then return "—" end
-  if gear < 0 then return "R" end
-  if gear == 0 then return "N" end
+  if gear == nil then return '—' end
+  if gear < 0 then return 'R' end
+  if gear == 0 then return 'N' end
   return tostring(gear)
 end
 
 local function getPlayerCar()
   if not ac or not ac.getCar then return nil end
   return ac.getCar(0)
+end
+
+local function drawHalo(cx, cy, rx, ry, ratio, pulse, cyan, amber, red, dim)
+  -- A segmented upper arc: the halo itself is the tachometer, not a box around it.
+  local count, startAngle, endAngle = 48, math.pi, math.pi * 2
+  for i = 1, count do
+    local a1 = startAngle + (i - 1) / count * (endAngle - startAngle)
+    local a2 = startAngle + (i - 0.18) / count * (endAngle - startAngle)
+    local active = ratio >= i / count - 0.01
+    local tint = i > 42 and red or (i > 34 and amber or cyan)
+    local alpha = active and 0.98 or 0.20
+    if active and i > 42 then alpha = 0.62 + 0.38 * (0.5 + 0.5 * math.sin(pulse)) end
+    line(cx + math.cos(a1) * rx, cy + math.sin(a1) * ry,
+      cx + math.cos(a2) * rx, cy + math.sin(a2) * ry,
+      active and color(tint.r, tint.g, tint.b, alpha) or dim, i > 42 and 4 or 3)
+  end
+
+  -- Fine outer halo and short radial index marks.
+  for i = 0, 24 do
+    local a = startAngle + i / 24 * (endAngle - startAngle)
+    local x1, y1 = cx + math.cos(a) * (rx + 7), cy + math.sin(a) * (ry + 7)
+    local x2, y2 = cx + math.cos(a) * (rx + 12), cy + math.sin(a) * (ry + 12)
+    line(x1, y1, x2, y2, color(0.35, 0.58, 0.63, 0.40), 1)
+  end
 end
 
 function script.windowMain(dt)
@@ -72,26 +82,26 @@ function script.windowMain(dt)
   local w, h = ui.windowWidth(), ui.windowHeight()
   local left, top = p.x, p.y
 
-  local cyan = color(0.12, 0.88, 0.92, 1)
-  local cyanSoft = color(0.12, 0.72, 0.78, 1)
+  local cyan = color(0.16, 0.91, 0.96, 1)
+  local amber = color(1, 0.66, 0.22, 1)
+  local red = color(1, 0.22, 0.20, 1)
   local white = color(0.92, 0.97, 1, 1)
-  local muted = color(0.48, 0.59, 0.64, 1)
-  local red = color(1, 0.25, 0.22, 1)
-  local amber = color(1, 0.66, 0.20, 1)
+  local muted = color(0.48, 0.63, 0.68, 1)
+  local dim = color(0.10, 0.20, 0.23, 0.92)
 
   state.pulse = state.pulse + dt * 5
 
-  -- Dark glass chassis, fine edge and restrained top highlight.
-  rect(left, top, left + w, top + h, color(0.018, 0.028, 0.038, 0.97), 8,
-    color(0.20, 0.31, 0.36, 0.95))
-  rect(left + 12, top + 8, left + w - 12, top + 10, color(0.12, 0.65, 0.70, 0.75), 1)
+  -- Floating glass capsule: a single chassis behind the halo instrument.
+  rect(left + 3, top + 5, left + w - 3, top + h - 5,
+    color(0.012, 0.023, 0.032, 0.94), 18, color(0.20, 0.43, 0.48, 0.90))
+  rect(left + 24, top + 12, left + w - 24, top + 14,
+    color(0.15, 0.75, 0.79, 0.60), 1)
 
-  textAt(left + 17, top + 16, "JP'S SPEEDOMETER", white)
-  textAt(left + w - 112, top + 16, "LIVE  /  TELEMETRY", muted)
+  textAt(left + 25, top + 22, "JP'S SPEEDOMETER", white)
+  textAt(left + w - 145, top + 22, "HALO  /  LIVE", muted)
 
   if not car then
-    textAt(left + 18, top + 72, "WAITING FOR PLAYER CAR", white)
-    textAt(left + 18, top + 98, "Telemetry will appear when a session starts.", muted)
+    textAt(left + 28, top + 132, "WAITING FOR PLAYER CAR", white)
     return
   end
 
@@ -103,95 +113,67 @@ function script.windowMain(dt)
   local gas = clamp(car.gas or 0, 0, 1)
   local brake = clamp(car.brake or 0, 0, 1)
 
-  state.smoothSpeed = smooth(state.smoothSpeed, speed, dt, 12)
-  state.smoothRPM = smooth(state.smoothRPM, rpmRatio, dt, 16)
-  state.smoothGas = smooth(state.smoothGas, gas, dt, 20)
-  state.smoothBrake = smooth(state.smoothBrake, brake, dt, 20)
+  state.smoothSpeed = smooth(state.smoothSpeed, speed, dt, 11)
+  state.smoothRPM = smooth(state.smoothRPM, rpmRatio, dt, 15)
+  state.smoothGas = smooth(state.smoothGas, gas, dt, 19)
+  state.smoothBrake = smooth(state.smoothBrake, brake, dt, 19)
 
   if state.lastGear ~= gear then
     if state.lastGear ~= nil then state.gearFlash = 1 end
     state.lastGear = gear
   end
-  state.gearFlash = math.max(0, state.gearFlash - dt * 2.8)
+  state.gearFlash = math.max(0, state.gearFlash - dt * 2.6)
 
-  -- RPM light bar: smooth fill, progressive amber/red shift warning.
+  local cx, cy = left + w * 0.5, top + h * 0.79
   if state.showRPM then
-    local rx, ry = left + 18, top + 43
-    local rw = w - 36
-    textAt(rx, ry, "ENGINE SPEED", muted)
-    textAt(left + w - 88, ry, string.format("%02d%%", rpmRatio * 100), rpmRatio > 0.92 and red or cyan)
-    local segments, gap = 24, 3
-    local sw = (rw - (segments - 1) * gap) / segments
-    for i = 1, segments do
-      local threshold = i / segments
-      local active = state.smoothRPM >= threshold - 0.012
-      local tint = i > 21 and red or (i > 17 and amber or cyan)
-      local alpha = active and 1 or 0.20
-      if active and i > 21 then
-        alpha = 0.68 + 0.32 * (0.5 + 0.5 * math.sin(state.pulse))
-      end
-      rect(rx + (i - 1) * (sw + gap), ry + 18,
-        rx + (i - 1) * (sw + gap) + sw, ry + 27,
-        active and color(tint.r, tint.g, tint.b, alpha) or color(0.10, 0.16, 0.19, 1), 2)
-    end
+    drawHalo(cx, cy, math.min(w * 0.39, 292), h * 0.66, state.smoothRPM,
+      state.pulse, cyan, amber, red, dim)
   end
 
-  -- Three instrument zones.
-  local zoneTop = top + 83
-  local zoneBottom = top + h - (state.showPedals and 51 or 15)
-  local zoneH = math.max(48, zoneBottom - zoneTop)
-  local speedW = w * 0.43
-  local gearW = w * 0.19
-  local gap = 8
-  local speedX = left + 14
-  local gearX = speedX + speedW + gap
-  local infoX = gearX + gearW + gap
-
-  rect(speedX, zoneTop, speedX + speedW, zoneBottom,
-    color(0.045, 0.075, 0.087, 0.98), 6, color(0.12, 0.25, 0.29, 0.85))
-  textAt(speedX + 13, zoneTop + 8, "SPEED", muted)
-  textAt(speedX + 13, zoneTop + 27, string.format("%03d", math.floor(state.smoothSpeed + 0.5)), white)
-  textAt(speedX + 14, zoneBottom - 17, "KM/H", cyan)
+  -- Central readout sits inside the open space of the halo.
+  textAt(cx - 42, top + 91, "SPEED", muted)
+  textAt(cx - 48, top + 116, string.format("%03d", math.floor(state.smoothSpeed + 0.5)), white)
+  textAt(cx - 22, top + 145, "KM/H", cyan)
 
   if state.showGear then
-    rect(gearX, zoneTop, gearX + gearW, zoneBottom,
-      color(0.045, 0.075, 0.087, 0.98), 6, color(0.12, 0.25, 0.29, 0.85))
+    local gearTint = state.gearFlash > 0 and cyan or white
+    rect(cx - 35, top + 180, cx + 35, top + 224,
+      color(0.035, 0.085, 0.095, 0.92), 8, color(0.16, 0.48, 0.52, 0.85))
     if state.gearFlash > 0 then
-      rect(gearX + 2, zoneTop + 2, gearX + gearW - 2, zoneBottom - 2,
-        color(0.12, 0.78, 0.82, state.gearFlash * 0.13), 5)
+      rect(cx - 33, top + 182, cx + 33, top + 222,
+        color(0.10, 0.72, 0.78, state.gearFlash * 0.22), 6)
     end
-    textAt(gearX + 10, zoneTop + 8, "GEAR", muted)
-    textAt(gearX + 13, zoneTop + 27, gear, state.gearFlash > 0 and cyan or white)
+    textAt(cx - 7, top + 190, gear, gearTint)
   end
 
-  -- Pedal bars use smoothed inputs to avoid visual chatter.
+  -- Pedals become two low-profile wings at the base of the halo.
   if state.showPedals then
-    local py = top + h - 40
-    local bx = left + 18
-    local bw = w - 36
-    local half = (bw - 18) / 2
-    textAt(bx, py - 15, "THROTTLE", muted)
-    textAt(bx + half - 30, py - 15, string.format("%02d%%", gas * 100), white)
-    textAt(bx + half + 18, py - 15, "BRAKE", muted)
-    textAt(bx + bw - 30, py - 15, string.format("%02d%%", brake * 100), white)
-    bar(bx, py + 2, half, 7, state.smoothGas, cyan, color(0.10, 0.15, 0.18, 1))
-    bar(bx + half + 18, py + 2, half, 7, state.smoothBrake, red, color(0.10, 0.15, 0.18, 1))
+    local baseY = top + h - 30
+    local wingW = math.min(190, w * 0.27)
+    local leftX, rightX = left + 30, left + w - 30 - wingW
+    textAt(leftX, baseY - 17, "THROTTLE  " .. string.format("%02d%%", gas * 100), muted)
+    textAt(rightX, baseY - 17, "BRAKE  " .. string.format("%02d%%", brake * 100), muted)
+    rect(leftX, baseY, leftX + wingW, baseY + 5, dim, 2)
+    rect(rightX, baseY, rightX + wingW, baseY + 5, dim, 2)
+    if state.smoothGas > 0.002 then
+      rect(leftX, baseY, leftX + wingW * state.smoothGas, baseY + 5, cyan, 2)
+    end
+    if state.smoothBrake > 0.002 then
+      rect(rightX, baseY, rightX + wingW * state.smoothBrake, baseY + 5, red, 2)
+    end
   end
+
+  textAt(left + 28, top + h - 23, "RPM  " .. tostring(math.floor(rpm)), muted)
+  textAt(left + w - 95, top + h - 23, string.format("%02d%%", rpmRatio * 100),
+    rpmRatio > 0.90 and red or cyan)
 end
 
 function script.windowSettings(dt)
-  ui.text("JP'S SPEEDOMETER  /  SETTINGS")
+  ui.text("JP'S SPEEDOMETER  /  HALO HUD")
   ui.separator()
-  if ui.checkbox("Show RPM shift lights", state.showRPM) then
-    state.showRPM = not state.showRPM
-  end
-  if ui.checkbox("Show gear readout", state.showGear) then
-    state.showGear = not state.showGear
-  end
-  if ui.checkbox("Show throttle and brake", state.showPedals) then
-    state.showPedals = not state.showPedals
-  end
+  if ui.checkbox("Show RPM halo", state.showRPM) then state.showRPM = not state.showRPM end
+  if ui.checkbox("Show gear readout", state.showGear) then state.showGear = not state.showGear end
+  if ui.checkbox("Show throttle and brake", state.showPedals) then state.showPedals = not state.showPedals end
   ui.separator()
-  ui.text("Move and resize the instrument in-game.")
-  ui.text("Telemetry animations are smoothed and frame-rate independent.")
+  ui.text("Halo instrument with smoothed telemetry and animated shift lights.")
 end
