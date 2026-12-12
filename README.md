@@ -1,41 +1,33 @@
 # JPS AC HUD
 
-A custom F1-inspired HUD for Assetto Corsa.
+A Halo HUD for Assetto Corsa.
 
-The idea is simple: bring the look and useful information of a modern Formula 1 halo display into AC. The first design takes cues from the 2020 McLaren dash, with speed, gear, RPM and pedal inputs in a compact layout.
+The goal is to put a clean, readable telemetry display in the cockpit: speed, gear, RPM, shift lights and pedal inputs. It runs as a CSP Lua app and should be usable across different cars, with car-specific placement profiles added as we test.
 
-We're building this as a free community mod for Assetto Corsa and CSP. No paid version, no locked features.
+## Test cars
 
-## The plan
-
-First up are two cars to test different cockpit layouts:
-
-- **Formula RSS Supreme** — open-wheel cockpit and halo-style placement.
-- **Mazda 787B** — closed cockpit, with a very different dashboard and sightline.
-
-The HUD will have a movable on-screen version as a fallback, plus cockpit-oriented placement where the car allows it. More cars and profiles can be added as we go.
+- **Formula RSS Supreme** — open-wheel cockpit.
+- **Mazda 787B** — closed-cockpit prototype.
 
 ## Status
 
-Early prototype. The repository currently contains the CSP app skeleton and a basic live telemetry readout. The finished graphics, positioning controls and per-car calibration are still in progress.
+Early build. The current version has a movable, resizable telemetry window with live speed, gear, RPM and pedal readouts. Cockpit positioning and per-car profiles are still being worked on.
 
 ## Install
 
-For now, this is a development build:
-
-1. Make sure Assetto Corsa (PC) and CSP Lua apps are enabled.
+1. Enable Lua apps in Custom Shaders Patch.
 2. Copy `apps/lua/jps_ac_hud/` into your Assetto Corsa `apps/lua/` folder.
-3. Enable **JPS AC HUD** in Content Manager's Lua apps.
-4. Start a session and open it from the CSP app sidebar.
+3. Enable **JPS AC HUD** in Content Manager.
+4. Start a session and open **Halo HUD** from the app sidebar.
 
-## Help out
+## Contributing
 
-Suggestions, bug reports and cockpit screenshots are welcome. If something looks off, tell us which car you're using, your resolution and CSP version.
+Issues, screenshots and pull requests are welcome. For placement bugs, include the car, resolution and CSP version.
 
 ## Licence
 
-The code is under [PolyForm Noncommercial 1.0.0](LICENSE). You can use, change and share it for non-commercial purposes. Commercial use isn't allowed.
+The code is licensed under [PolyForm Noncommercial 1.0.0](LICENSE). You can use, modify and share it for non-commercial purposes; commercial use is not permitted.
 
-This is a non-commercial, source-available project; it isn't OSI-approved open source because the licence restricts commercial use.
+This is source-available, not OSI-approved open source, because the licence restricts commercial use.
 
-JPS AC HUD is an independent fan project, not affiliated with Formula 1, McLaren, Assetto Corsa, Race Sim Studio or CSP.
+JPS AC HUD is an independent community project and is not affiliated with Assetto Corsa, CSP, Formula 1 or any racing team.
