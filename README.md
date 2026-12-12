@@ -1,4 +1,4 @@
-# JPS AC HUD
+# JP's AC HUD
 
 **A little Formula One DNA for Assetto Corsa.**
 
