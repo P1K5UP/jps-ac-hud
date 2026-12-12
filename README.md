@@ -2,7 +2,7 @@
 
 **A little Formula One DNA for Assetto Corsa.**
 
-JPS AC HUD is a free, car-adaptive cockpit telemetry HUD for Assetto Corsa (PC) and Custom Shaders Patch. Inspired by the clean, wraparound halo display of the 2020 McLaren.
+JPS AC HUD is a free, car-adaptive cockpit telemetry HUD for Assetto Corsa (PC) and Custom Shaders Patch. Inspired by the clean, wraparound halo display of the 2020 McLaren (F1).
 
 ## What we're building
 
