@@ -1,8 +1,8 @@
-# JPS AC HUD
+# JP's Speedometer
 
-A Halo HUD for Assetto Corsa.
+A lightweight, animated telemetry speedometer for Assetto Corsa, powered by CSP Lua.
 
-The goal is to put a clean, readable telemetry display in the cockpit: speed, gear, RPM, shift lights and pedal inputs. It runs as a CSP Lua app and should be usable across different cars, with car-specific placement profiles added as we test.
+The display brings speed, gear, RPM shift lights and pedal inputs into a compact cockpit instrument. The current build uses smoothed, frame-rate-independent telemetry animations and a movable, resizable window. Car-specific placement profiles are planned as we test across different cockpits.
 
 ## Test cars
 
@@ -11,18 +11,18 @@ The goal is to put a clean, readable telemetry display in the cockpit: speed, ge
 
 ## Status
 
-Early build. The current version has a movable, resizable telemetry window with live speed, gear, RPM and pedal readouts. Cockpit positioning and per-car profiles are still being worked on.
+Version 0.3.0. Live speed, gear, RPM, throttle and brake telemetry are working. The current focus is visual refinement, animation tuning and cockpit placement.
 
 ## Install
 
 1. Enable Lua apps in Custom Shaders Patch.
 2. Copy `apps/lua/jps_ac_hud/` into your Assetto Corsa `apps/lua/` folder.
-3. Enable **JPS AC HUD** in Content Manager.
-4. Start a session and open **Halo HUD** from the app sidebar.
+3. Enable **JP's Speedometer** in Content Manager.
+4. Start a session and open **JP's Speedometer** from the in-game app sidebar.
 
 ## Contributing
 
-Issues, screenshots and pull requests are welcome. For placement bugs, include the car, resolution and CSP version.
+Issues, screenshots and pull requests are welcome. For visual or placement bugs, include the car, resolution and CSP version.
 
 ## Licence
 
@@ -30,4 +30,4 @@ The code is licensed under [PolyForm Noncommercial 1.0.0](LICENSE). You can use,
 
 This is source-available, not OSI-approved open source, because the licence restricts commercial use.
 
-JPS AC HUD is an independent community project and is not affiliated with Assetto Corsa, CSP, Formula 1 or any racing team.
+JP's Speedometer is an independent community project and is not affiliated with Assetto Corsa, CSP, Formula 1 or any racing team.
