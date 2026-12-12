@@ -2,7 +2,6 @@
 -- Early telemetry prototype. Keep the UI lightweight and guard missing car state.
 
 local state = {
-  compact = false,
   showPedals = true,
   showCarInfo = true
 }
@@ -28,8 +27,15 @@ local function getPlayerCar()
   return ac.getCar(0)
 end
 
+local function getProfileClass(car)
+  -- CSP exposes isOpenWheeler as a car-tag classification.
+  -- Exact per-car IDs and calibrated offsets will be added after local testing.
+  if car.isOpenWheeler then return "OPEN-WHEEL BASELINE" end
+  return "CLOSED-COCKPIT BASELINE"
+end
+
 function script.update(dt)
-  -- Sampling is intentionally minimal. Rendering reads the latest live car state.
+  -- The HUD reads current telemetry in its visible window callback.
 end
 
 function script.windowMain(dt)
@@ -46,12 +52,11 @@ function script.windowMain(dt)
   local gear = gearLabel(car.gear)
   local rpmLimit = car.rpmLimiter or 10000
   local rpmRatio = clamp(rpm / math.max(rpmLimit, 1), 0, 1)
-  local rpmBars = bar(rpmRatio, 24)
 
   ui.text("JPS  /  HALO TELEMETRY")
   ui.separator()
   ui.text(string.format("%03d km/h       GEAR  %s       %05d RPM", speed, gear, rpm))
-  ui.text("RPM  " .. rpmBars)
+  ui.text("RPM  " .. bar(rpmRatio, 24))
 
   if state.showPedals then
     ui.separator()
@@ -61,24 +66,22 @@ function script.windowMain(dt)
 
   if state.showCarInfo then
     ui.separator()
-    local carID = car.id or (ac.getCarID and ac.getCarID(0)) or "Unknown car"
-    ui.text("CAR PROFILE  /  " .. tostring(carID))
-    ui.text("Cockpit placement: use CSP window positioning; per-car calibration is next.")
+    ui.text("PROFILE CLASS  /  " .. getProfileClass(car))
+    ui.text("Car-specific placement calibration: pending in-game test.")
   end
 end
 
 function script.windowSettings(dt)
   ui.text("JPS AC HUD  |  Prototype settings")
   ui.separator()
-  ui.text("Display")
   if ui.button(state.showPedals and "Hide pedal bars" or "Show pedal bars") then
     state.showPedals = not state.showPedals
   end
-  if ui.button(state.showCarInfo and "Hide car information" or "Show car information") then
+  if ui.button(state.showCarInfo and "Hide profile info" or "Show profile info") then
     state.showCarInfo = not state.showCarInfo
   end
   ui.separator()
-  ui.text("The current build reads live AC telemetry.")
-  ui.text("Car-specific placement profiles are planned next.")
-  ui.text("Move/resize the HUD window with CSP to test placement.")
+  ui.text("Live speed, gear, RPM and pedal telemetry.")
+  ui.text("Open-wheel / closed-cockpit class detection is active.")
+  ui.text("Exact car profiles and cockpit anchoring are next.")
 end
