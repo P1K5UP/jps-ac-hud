@@ -92,12 +92,17 @@ local function drawCurvedMeter(cx, cy, rx, ry, a1, a2, value, tint, palette, kic
   end
 end
 
-local function drawRpmCrown(cx, cy, rx, ry, ratio, palette)
+local function drawRpmCrown(cx, cy, rx, ry, ratio, palette, rpmKick)
   local first, last = math.rad(205), math.rad(335)
   -- Crown is the top cross-member of the halo, not a detached gauge.
   arc(cx, cy, rx + 7, ry + 6, first, last, 80, palette.rail, 9)
   arc(cx, cy, rx + 13, ry + 11, first, last, 80, palette.edge, 1.2)
   arc(cx, cy, rx - 1, ry - 1, first, last, 80, palette.inner, 1)
+
+  if rpmKick > 0.02 then
+    arc(cx, cy, rx + 11, ry + 9, first, last, 72,
+      color(0.26, 0.88, 1, rpmKick * 0.42), 7)
+  end
 
   local count = 64
   for i = 1, count do
@@ -119,7 +124,7 @@ local function drawRpmCrown(cx, cy, rx, ry, ratio, palette)
   end
 end
 
-local function drawHaloFrame(cx, cy, rx, ry, gas, brake, rpm, palette, gasKick, brakeKick, shiftFlash)
+local function drawHaloFrame(cx, cy, rx, ry, gas, brake, rpm, palette, gasKick, brakeKick, rpmKick, shiftFlash)
   -- Continuous outer silhouette: crown plus both curved uprights form one halo.
   local leftStart, leftEnd = math.rad(135), math.rad(205)
   local rightStart, rightEnd = math.rad(335), math.rad(405)
@@ -129,7 +134,7 @@ local function drawHaloFrame(cx, cy, rx, ry, gas, brake, rpm, palette, gasKick, 
   arc(cx, cy, rx + 19, ry + 17, rightStart, rightEnd, 28, palette.frame, 3.2)
   arc(cx, cy, rx + 19, ry + 17, math.rad(205), math.rad(335), 80, palette.frame, 3.2)
 
-  drawRpmCrown(cx, cy, rx, ry, rpm, palette)
+  drawRpmCrown(cx, cy, rx, ry, rpm, palette, rpmKick)
   drawCurvedMeter(cx, cy, rx, ry, leftStart, leftEnd, gas, palette.green, palette, gasKick)
   drawCurvedMeter(cx, cy, rx, ry, rightStart, rightEnd, brake, palette.red, palette, brakeKick)
 
@@ -225,13 +230,17 @@ function script.windowMain(dt)
   if state.showRPM then
     drawHaloFrame(cx, cy, rx, ry, state.showPedals and state.smoothGas or 0,
       state.showPedals and state.smoothBrake or 0, state.smoothRPM, palette,
-      state.gasKick, state.brakeKick, state.shiftFlash)
+      state.gasKick, state.brakeKick, state.rpmKick, state.shiftFlash)
   end
 
   -- Main readouts sit inside the hoop, on a shared vertical centreline.
   centeredText(cx - 145, h * 0.15, 290, 22, "VELOCITY  /  KM/H", palette.label, ui.Font.Small)
   centeredText(cx - 210, h * 0.19, 420, 82,
     string.format("%03d", math.floor(state.smoothSpeed + 0.5)), palette.white, ui.Font.Huge)
+  if state.speedKick > 0.02 then
+    line(cx - 58, h * 0.375, cx + 58, h * 0.375,
+      color(0.28, 0.90, 0.98, state.speedKick * 0.78), 2.5)
+  end
 
   if state.showGear then
     centeredText(cx - 115, h * 0.435, 230, 82, gear,
