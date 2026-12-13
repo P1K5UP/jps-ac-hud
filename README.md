@@ -2,7 +2,9 @@
 
 A lightweight, animated telemetry HUD for Assetto Corsa, powered by CSP Lua.
 
-The Halo HUD instrument brings speed, gear, RPM shift lights and pedal inputs together in a floating cockpit display. The visual direction is a curved, open halo instrument with liquid-glass edge lighting, crisp typography and fluid motion rather than a rectangular dashboard panel.
+The Halo HUD is built as a cockpit structure rather than a conventional speedometer: a curved RPM crown forms the top of the halo, with a green throttle meter following the left upright and a red brake meter following the right upright. Speed and gear sit inside the hoop with high-visibility typography.
+
+Animations are event-driven: pedal application, engine surges, acceleration and gear changes produce responsive highlights. There are no autonomous idle pulses, tracers or breathing effects.
 
 ## Test cars
 
@@ -11,7 +13,7 @@ The Halo HUD instrument brings speed, gear, RPM shift lights and pedal inputs to
 
 ## Status
 
-Version 0.7.0. Live speed, gear, RPM, throttle and brake telemetry are working. This update adds layered glass-like rim highlights, a stronger speed/gear hierarchy, animated RPM sweep and tracer, shift flashes and transitions, breathing highlights, and smoothed pedal response. The app window remains transparent and zero-padding so the floating instrument is not trapped inside a default ImGui panel.
+Version 0.8.0. Live speed, gear, RPM, throttle and brake telemetry are implemented. The current layout integrates the curved input meters into the halo uprights, with a segmented RPM crown, structural frame rails and input/shift/acceleration feedback. The app window remains transparent and zero-padding.
 
 ## Install
 
