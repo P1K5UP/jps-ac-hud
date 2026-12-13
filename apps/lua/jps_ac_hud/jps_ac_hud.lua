@@ -7,7 +7,9 @@ local state = {
   smoothSpeed = 0, smoothRPM = 0, smoothGas = 0, smoothBrake = 0,
   lastGear = nil, shiftFlash = 0, gasKick = 0, brakeKick = 0,
   rpmKick = 0, speedKick = 0, prevGas = 0, prevBrake = 0,
-  prevRPM = 0, prevSpeed = 0, initialized = false
+  prevRPM = 0, prevSpeed = 0, initialized = false,
+  previousGear = nil, gearChangeTimer = 0, previousSpeedText = nil,
+  speedChangeTimer = 0, loadPulse = 0, brakePulse = 0
 }
 
 local function clamp(v, lo, hi)
@@ -151,6 +153,53 @@ local function drawHaloFrame(cx, cy, rx, ry, gas, brake, rpm, palette, gasKick, 
   end
 end
 
+
+local function drawGlassWing(x, y, width, heading, value, suffix, tint, palette, intensity, alignRight)
+  local sign = alignRight and -1 or 1
+  local edgeX = alignRight and (x + width) or x
+  local innerX = edgeX + sign * 12
+  local outerX = edgeX - sign * width
+  local alpha = 0.34 + intensity * 0.28
+  -- Layered, open-ended glass contours: no opaque card obscures the cockpit.
+  line(outerX, y, edgeX, y, color(0.55, 0.78, 0.84, 0.34), 1)
+  line(outerX, y + 3, outerX + sign * 15, y + 15, color(0.55, 0.78, 0.84, 0.22), 1)
+  line(outerX + sign * 15, y + 15, edgeX, y + 15, color(0.55, 0.78, 0.84, 0.18), 1)
+  line(innerX, y + 23, innerX + sign * 18, y + 23, tint, 2.2)
+  local tx = alignRight and (x - 8) or (x + 8)
+  local tw = width - 18
+  centeredText(tx, y + 25, tw, 18, heading, palette.label, ui.Font.Small)
+  centeredText(tx, y + 43, tw, 43, tostring(value) .. suffix, color(tint.r, tint.g, tint.b, alpha + 0.42), ui.Font.Title)
+  -- A live micro-bar is a glanceable secondary cue, not another dial.
+  line(outerX + sign * 4, y + 91, edgeX - sign * 4, y + 91, palette.inactive, 2)
+  line(outerX + sign * 4, y + 91, mix(outerX + sign * 4, edgeX - sign * 4, clamp(intensity, 0, 1)), y + 91, tint, 2.8)
+end
+
+local function drawHaloGlass(cx, cy, rx, ry, palette, load, brake, shift)
+  -- Broad optical traces extend the interface into the full cockpit field.
+  local left = cx - rx - 8
+  local right = cx + rx + 8
+  local y = cy + ry * 0.12
+  line(left - 24, y, left + 36, y, color(0.55, 0.82, 0.89, 0.34), 1)
+  line(right - 36, y, right + 24, y, color(0.55, 0.82, 0.89, 0.34), 1)
+  line(cx - 260, cy + ry * 0.50, cx - 178, cy + ry * 0.50, color(0.52, 0.78, 0.85, 0.22), 1)
+  line(cx + 178, cy + ry * 0.50, cx + 260, cy + ry * 0.50, color(0.52, 0.78, 0.85, 0.22), 1)
+  -- The edge light responds to engine load and deceleration, not elapsed time.
+  if load > 0.02 then
+    arc(cx, cy, rx + 23, ry + 21, math.rad(205), math.rad(335), 72,
+      color(0.30, 0.88, 1, load * 0.34), 2 + load * 1.4)
+  end
+  if brake > 0.02 then
+    arc(cx, cy, rx + 23, ry + 21, math.rad(135), math.rad(205), 30,
+      color(1, 0.25, 0.20, brake * 0.42), 2 + brake * 1.5)
+    arc(cx, cy, rx + 23, ry + 21, math.rad(335), math.rad(405), 30,
+      color(1, 0.25, 0.20, brake * 0.42), 2 + brake * 1.5)
+  end
+  if shift > 0.02 then
+    line(cx - 170, cy + ry * 0.50, cx + 170, cy + ry * 0.50,
+      color(0.38, 0.91, 1, shift * 0.62), 2)
+  end
+end
+
 function script.windowMain(dt)
   dt = clamp(dt or 0, 0, 0.05)
   local car = getPlayerCar()
@@ -217,34 +266,61 @@ function script.windowMain(dt)
   state.prevRPM, state.prevSpeed = rpmRatio, speed
 
   if state.lastGear ~= gear then
-    if state.lastGear ~= nil then state.shiftFlash = 1 end
+    if state.lastGear ~= nil then
+      state.previousGear = state.lastGear
+      state.gearChangeTimer = 1
+      state.shiftFlash = 1
+    end
     state.lastGear = gear
   end
+  state.gearChangeTimer = math.max(0, state.gearChangeTimer - dt * 2.0)
   state.shiftFlash = math.max(0, state.shiftFlash - dt * 2.6)
+  state.loadPulse = smooth(state.loadPulse, clamp(gas * 0.58 + rpmRatio * 0.42, 0, 1), dt, 5)
+  state.brakePulse = smooth(state.brakePulse, brake, dt, 10)
 
   -- A broad, low oval makes the structure read as a cockpit halo, not a car dial.
-  local cy = h * 0.615
-  local rx = math.min(w * 0.405, 390)
-  local ry = h * 0.49
+  local cy = h * 0.595
+  local rx = math.min(w * 0.445, 430)
+  local ry = h * 0.535
 
   if state.showRPM then
     drawHaloFrame(cx, cy, rx, ry, state.showPedals and state.smoothGas or 0,
       state.showPedals and state.smoothBrake or 0, state.smoothRPM, palette,
       state.gasKick, state.brakeKick, state.rpmKick, state.shiftFlash)
+    drawHaloGlass(cx, cy, rx, ry, palette, state.loadPulse, state.brakePulse, state.shiftFlash)
   end
 
   -- Main readouts sit inside the hoop, on a shared vertical centreline.
   centeredText(cx - 145, h * 0.15, 290, 22, "VELOCITY  /  KM/H", palette.label, ui.Font.Small)
-  centeredText(cx - 210, h * 0.19, 420, 82,
-    string.format("%03d", math.floor(state.smoothSpeed + 0.5)), palette.white, ui.Font.Huge)
+  local speedText = string.format("%03d", math.floor(state.smoothSpeed + 0.5))
+  if state.previousSpeedText ~= speedText then
+    if state.previousSpeedText ~= nil then state.speedChangeTimer = 1 end
+    state.previousSpeedText = speedText
+  end
+  state.speedChangeTimer = math.max(0, state.speedChangeTimer - dt * 3.8)
+  if state.speedChangeTimer > 0.02 then
+    centeredText(cx - 210, h * 0.19 - state.speedChangeTimer * 8, 420, 82,
+      speedText, color(0.97, 0.99, 1, 1 - state.speedChangeTimer * 0.42), ui.Font.Huge)
+    centeredText(cx - 210, h * 0.19 - 12 - state.speedChangeTimer * 9, 420, 82,
+      state.previousSpeedText or speedText, color(0.56, 0.78, 0.84, state.speedChangeTimer * 0.22), ui.Font.Huge)
+  else
+    centeredText(cx - 210, h * 0.19, 420, 82, speedText, palette.white, ui.Font.Huge)
+  end
   if state.speedKick > 0.02 then
     line(cx - 58, h * 0.375, cx + 58, h * 0.375,
       color(0.28, 0.90, 0.98, state.speedKick * 0.78), 2.5)
   end
 
   if state.showGear then
-    centeredText(cx - 115, h * 0.435, 230, 82, gear,
-      state.shiftFlash > 0.01 and palette.cyan or palette.white, ui.Font.Huge)
+    if state.gearChangeTimer > 0.02 and state.previousGear then
+      local t = 1 - state.gearChangeTimer
+      centeredText(cx - 115, h * 0.435 - (1 - t) * 13, 230, 82,
+        gear, color(0.38, 0.92, 1, 0.35 + t * 0.65), ui.Font.Huge)
+      centeredText(cx - 115, h * 0.435 - 28 - (1 - t) * 13, 230, 30,
+        state.previousGear .. "  ›  " .. gear, color(0.70, 0.88, 0.93, state.gearChangeTimer * 0.82), ui.Font.Small)
+    else
+      centeredText(cx - 115, h * 0.435, 230, 82, gear, palette.white, ui.Font.Huge)
+    end
     centeredText(cx - 70, h * 0.615, 140, 18, "GEAR", palette.label, ui.Font.Small)
   end
 
@@ -252,6 +328,12 @@ function script.windowMain(dt)
     centeredText(cx - 110, h * 0.70, 220, 22, "ENGINE  /  RPM", palette.label, ui.Font.Small)
     centeredText(cx - 110, h * 0.745, 220, 34, tostring(math.floor(rpmValue)),
       rpmRatio >= 0.90 and palette.red or palette.cyan, ui.Font.Title)
+  end
+
+  -- Peripheral glass readouts use the halo's outer wings to widen the HUD field.
+  if state.showPedals then
+    drawGlassWing(58, h * 0.445, 174, "THROTTLE", math.floor(state.smoothGas * 100 + 0.5), "%", palette.green, palette, state.smoothGas, false)
+    drawGlassWing(w - 232, h * 0.445, 174, "BRAKE", math.floor(state.smoothBrake * 100 + 0.5), "%", palette.red, palette, state.smoothBrake, true)
   end
 
   -- Labels live near the feet of each curved input rail, not in detached boxes.
@@ -274,5 +356,5 @@ function script.windowSettings(dt)
   if ui.checkbox("Show throttle and brake", state.showPedals) then state.showPedals = not state.showPedals end
   if ui.checkbox("Show gear readout", state.showGear) then state.showGear = not state.showGear end
   ui.separator()
-  ui.text("RPM crown, green throttle upright and red brake upright follow the cockpit halo. Effects respond to driver inputs and shifts.")
+  ui.text("Full-width optical halo with load-reactive glass traces, pedal wings, rolling speed transitions and previous-to-next gear shift feedback.")
 end
