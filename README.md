@@ -11,7 +11,7 @@ The Halo HUD instrument brings speed, gear, RPM shift lights and pedal inputs to
 
 ## Status
 
-Version 0.5.0. Live speed, gear, RPM, throttle and brake telemetry are working. The current focus is the Halo HUD visual design, animation tuning and cockpit placement.
+Version 0.5.1. Live speed, gear, RPM, throttle and brake telemetry are working. The current build uses a transparent, zero-padding app window so the floating instrument is not trapped inside a default ImGui panel. The current focus is Halo HUD visual design, animation tuning and cockpit placement.
 
 ## Install
 
