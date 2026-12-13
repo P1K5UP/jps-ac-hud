@@ -177,23 +177,23 @@ function script.windowMain(dt)
 
   -- Clear central hierarchy: speed first, gear second, with dedicated lanes.
   centeredText(cx - 145, h * 0.135, 290, 22, "VELOCITY  /  KM/H", palette.label, ui.Font.Small)
-  centeredText(cx - 190, h * 0.185, 380, 72,
-    string.format("%03d", math.floor(state.smoothSpeed + 0.5)), palette.white, ui.Font.Title)
+  centeredText(cx - 210, h * 0.17, 420, 82,
+    string.format("%03d", math.floor(state.smoothSpeed + 0.5)), palette.white, ui.Font.Huge)
 
   if state.showGear then
     -- A single crisp shift flash is tied to a real gear change only.
     if state.shiftFlash > 0.01 then
-      line(cx - 46, h * 0.495, cx + 46, h * 0.495,
+      line(cx - 52, h * 0.48, cx + 52, h * 0.48,
         color(0.34, 0.91, 0.98, state.shiftFlash * 0.65), 2)
     end
-    centeredText(cx - 100, h * 0.455, 200, 104, gear,
-      state.shiftFlash > 0.01 and palette.cyan or palette.white, ui.Font.Title)
-    centeredText(cx - 70, h * 0.585, 140, 18, "GEAR", palette.label, ui.Font.Small)
+    centeredText(cx - 115, h * 0.425, 230, 82, gear,
+      state.shiftFlash > 0.01 and palette.cyan or palette.white, ui.Font.Huge)
+    centeredText(cx - 70, h * 0.62, 140, 18, "GEAR", palette.label, ui.Font.Small)
   end
 
   if state.showRPM then
-    centeredText(cx - 110, h * 0.675, 220, 22, "ENGINE  /  RPM", palette.label, ui.Font.Small)
-    centeredText(cx - 110, h * 0.72, 220, 30, tostring(math.floor(rpm)), 
+    centeredText(cx - 110, h * 0.69, 220, 22, "ENGINE  /  RPM", palette.label, ui.Font.Small)
+    centeredText(cx - 110, h * 0.735, 220, 34, tostring(math.floor(rpm)), 
       rpmRatio >= 0.90 and palette.red or palette.cyan, ui.Font.Title)
   end
 
