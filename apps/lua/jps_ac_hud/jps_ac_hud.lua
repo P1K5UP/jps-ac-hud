@@ -183,7 +183,7 @@ function script.windowMain(dt)
   if state.showGear then
     -- A single crisp shift flash is tied to a real gear change only.
     if state.shiftFlash > 0.01 then
-      line(cx - 52, h * 0.48, cx + 52, h * 0.48,
+      line(cx - 52, h * 0.65, cx + 52, h * 0.65,
         color(0.34, 0.91, 0.98, state.shiftFlash * 0.65), 2)
     end
     centeredText(cx - 115, h * 0.425, 230, 82, gear,
