@@ -9,7 +9,7 @@ local state = {
   rpmKick = 0, speedKick = 0, prevGas = 0, prevBrake = 0,
   prevRPM = 0, prevSpeed = 0, initialized = false,
   previousGear = nil, gearChangeTimer = 0, previousSpeedText = nil,
-  speedChangeTimer = 0, loadPulse = 0, brakePulse = 0
+  speedChangeTimer = 0, currentSpeedText = nil, loadPulse = 0, brakePulse = 0
 }
 
 local function clamp(v, lo, hi)
@@ -158,7 +158,7 @@ local function drawGlassWing(x, y, width, heading, value, suffix, tint, palette,
   local sign = alignRight and -1 or 1
   local edgeX = alignRight and (x + width) or x
   local innerX = edgeX + sign * 12
-  local outerX = edgeX - sign * width
+  local outerX = alignRight and x or (x + width)
   local alpha = 0.34 + intensity * 0.28
   -- Layered, open-ended glass contours: no opaque card obscures the cockpit.
   line(outerX, y, edgeX, y, color(0.55, 0.78, 0.84, 0.34), 1)
@@ -293,9 +293,12 @@ function script.windowMain(dt)
   -- Main readouts sit inside the hoop, on a shared vertical centreline.
   centeredText(cx - 145, h * 0.15, 290, 22, "VELOCITY  /  KM/H", palette.label, ui.Font.Small)
   local speedText = string.format("%03d", math.floor(state.smoothSpeed + 0.5))
-  if state.previousSpeedText ~= speedText then
-    if state.previousSpeedText ~= nil then state.speedChangeTimer = 1 end
-    state.previousSpeedText = speedText
+  if state.currentSpeedText ~= speedText then
+    if state.currentSpeedText ~= nil then
+      state.previousSpeedText = state.currentSpeedText
+      state.speedChangeTimer = 1
+    end
+    state.currentSpeedText = speedText
   end
   state.speedChangeTimer = math.max(0, state.speedChangeTimer - dt * 3.8)
   if state.speedChangeTimer > 0.02 then
