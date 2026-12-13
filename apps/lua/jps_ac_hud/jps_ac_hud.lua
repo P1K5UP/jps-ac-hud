@@ -221,7 +221,7 @@ function script.windowMain(dt)
 
   -- Large, high-contrast speed typography.
   textAt(cx - 57, h * 0.285, "KM/H", muted, ui.Font.Small)
-  textAt(cx - 63, h * 0.355, string.format("%03d", math.floor(state.smoothSpeed + 0.5)), white, ui.Font.Huge)
+  textAt(cx - 63, h * 0.355, string.format("%03d", math.floor(state.smoothSpeed + 0.5)), white, ui.Font.Title)
 
   -- Gear is deliberately the strongest element after speed.
   if state.showGear then
@@ -237,7 +237,7 @@ function script.windowMain(dt)
       strokeArc(cx, h * 0.585, 42, 32, math.rad(205), math.rad(335), 28,
         color(0.28, 0.90, 0.98, state.gearFlash * 0.30), 5)
     end
-    textAt(cx - 22, gearY, gear, gearTint, ui.Font.Huge)
+    textAt(cx - 22, gearY, gear, gearTint, ui.Font.Title)
     textAt(cx - 16, h * 0.665, "GEAR", muted, ui.Font.Small)
   end
 
