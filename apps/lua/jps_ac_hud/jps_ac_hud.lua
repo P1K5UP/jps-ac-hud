@@ -25,7 +25,7 @@ local function smooth(current, target, dt, response)
 end
 
 local function textAt(x, y, value, tint, size)
-  ui.setCursorScreenPos(vec2(x, y))
+  ui.setCursor(vec2(x, y))
   if tint then ui.pushStyleColor(ui.StyleColor.Text, tint) end
   if size then ui.pushFont(ui.Font.Small) end
   ui.text(tostring(value))
@@ -105,9 +105,10 @@ end
 function script.windowMain(dt)
   dt = clamp(dt or 0, 0, 0.05)
   local car = getPlayerCar()
-  local p = ui.windowPos()
+  -- All geometry is in this window's local ImGui coordinate space.
+  -- Never add ui.windowPos(): draw primitives and cursor positions are local here.
   local w, h = ui.windowWidth(), ui.windowHeight()
-  local left, top = p.x, p.y
+  local left, top = 0, 0
 
   local cyan = color(0.12, 0.88, 0.94, 1)
   local amber = color(1.00, 0.62, 0.19, 1)
