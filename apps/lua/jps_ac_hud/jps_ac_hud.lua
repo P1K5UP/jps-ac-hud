@@ -256,8 +256,8 @@ function script.windowMain(dt)
 
   -- Labels live near the feet of each curved input rail, not in detached boxes.
   if state.showPedals then
-    centeredText(cx - rx - 48, h * 0.86, 132, 22, "THROTTLE", palette.green, ui.Font.Small)
-    centeredText(cx + rx - 84, h * 0.86, 132, 22, "BRAKE", palette.red, ui.Font.Small)
+    centeredText(cx - rx * 0.707 - 60, h * 0.87, 120, 22, "THROTTLE", palette.green, ui.Font.Small)
+    centeredText(cx + rx * 0.707 - 60, h * 0.87, 120, 22, "BRAKE", palette.red, ui.Font.Small)
   end
 
   -- Reactive redline warning: only appears near the limiter and follows engine load.
