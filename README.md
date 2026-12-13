@@ -11,7 +11,7 @@ The Halo HUD instrument brings speed, gear, RPM shift lights and pedal inputs to
 
 ## Status
 
-Version 0.6.0. Live speed, gear, RPM, throttle and brake telemetry are working. This update adds layered glass-like rim highlights, a stronger speed/gear hierarchy, animated RPM sweep and tracer, shift flashes and transitions, breathing highlights, and smoothed pedal response. The app window remains transparent and zero-padding so the floating instrument is not trapped inside a default ImGui panel.
+Version 0.7.0. Live speed, gear, RPM, throttle and brake telemetry are working. This update adds layered glass-like rim highlights, a stronger speed/gear hierarchy, animated RPM sweep and tracer, shift flashes and transitions, breathing highlights, and smoothed pedal response. The app window remains transparent and zero-padding so the floating instrument is not trapped inside a default ImGui panel.
 
 ## Install
 
